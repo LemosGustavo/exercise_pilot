@@ -1,58 +1,65 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# CMS Backend API Challenge
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Este proyecto es una API REST para un Sistema de Gestión de Contenidos (CMS) desarrollada en **Laravel 13**, usando **PostgreSQL** y **Laravel Sail (Docker)** para el entorno local.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🛠️ Decisiones de Arquitectura
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+* **Patrón Repositorio:** Se separó la lógica de la base de datos de los controladores.
+* **Consultas Optimizadas (Eager Loading):** Se usó `with()` al buscar artículos para cargar sus autores y categorías, evitando problemas de rendimiento (consultas N+1).
+* **Middleware de Actividad:** Un filtro exclusivo (`EnsureUserIsActive`) bloquea con un `HTTP 403` a los usuarios inactivos antes de que puedan crear o editar artículos.
+* **Base de Datos Segura:** Las tablas en la base de datos de PostgreSQL incluyen reglas de unicidad y borrado en cascada (`onDelete('cascade')`).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## 📦 Instalación
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+### 1. Clonar y configurar entorno
 ```bash
-composer require laravel/boost --dev
+git clone <url-de-tu-repositorio>
+cd <nombre-del-directorio>
+cp .env.example .env
+``` 
 
-php artisan boost:install
+### 2. Instalar dependencias (vía Docker)
+``` bash
+docker run --rm \
+    -u "$(id -u):$(id -g)" \
+    -v "$(pwd):/var/www/html" \
+    -w /var/www/html \
+    laravelsail/php8.3-composer:latest \
+    composer install --ignore-platform-reqs
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 3. Levantar contenedores y generar clave
 
-## Contributing
+``` bash
+./vendor/bin/sail up -d
+./vendor/bin/sail artisan key:generate
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 4. Crear tablas y usuarios de prueba
+``` bash
+./vendor/bin/sail artisan migrate:fresh --seed
+```
 
-## Code of Conduct
+El proyecto estará escuchando en: http://localhost.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 🗺️ Endpoints Principales
+* POST /api/login -> Login y obtención del Token Bearer.
 
-## Security Vulnerabilities
+* POST /api/logout -> Cierre de sesión (Revoca el token).
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+* apiResource /api/users -> CRUD de usuarios (Solo Admin).
 
-## License
+* apiResource /api/categories -> CRUD de categorías (Bloquea el borrado si tiene artículos).
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+* apiResource /api/articles -> CRUD de artículos (Solo usuarios activos. Autogenera el Slug).
+
+### 🧪 Datos para Pruebas (Seeders)
+Usa estos usuarios creados por el semillero para testear en Postman (usar la cabecera Accept: application/json y para el Token Bearer):
+
+* Admin Activo (Acceso Total): admin@cms.com / password123
+
+* Editor Inactivo (Prueba de Bloqueo): editor@cms.com / password123
