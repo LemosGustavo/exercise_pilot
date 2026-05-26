@@ -1,18 +1,17 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\EnsureUserIsActive;
+use Illuminate\Support\Facades\Route;
 
 // ==========================================
 // 1. RUTAS PÚBLICAS
 // ==========================================
 // Endpoint de autenticación para obtener el token de acceso
 Route::post('/login', [AuthController::class, 'login']);
-
 
 // ==========================================
 // 2. RUTAS PROTEGIDAS (Requieren Token Sanctum)

@@ -3,7 +3,6 @@
 namespace App\Repositories;
 
 use App\Models\Article;
-use App\Repositories\ArticleRepositoryInterface;
 
 class EloquentArticleRepository implements ArticleRepositoryInterface
 {

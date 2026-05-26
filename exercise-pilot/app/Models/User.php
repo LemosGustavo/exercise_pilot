@@ -8,7 +8,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable {
+class User extends Authenticatable
+{
     use HasApiTokens, HasFactory, Notifiable;
 
     /**
@@ -34,7 +35,8 @@ class User extends Authenticatable {
     /**
      * Conversión de tipos de datos nativos.
      */
-    protected function casts(): array {
+    protected function casts(): array
+    {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
@@ -44,7 +46,8 @@ class User extends Authenticatable {
     /**
      * Relación relacional: Un usuario (como autor) puede escribir muchos artículos[cite: 9, 28].
      */
-    public function articles(): HasMany {
+    public function articles(): HasMany
+    {
         return $this->hasMany(Article::class, 'user_id');
     }
 }
